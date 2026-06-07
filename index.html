@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex flex-col h-[100dvh] px-6 max-w-md m-auto bg-[#101010]">
+    <main class="bg-[#202020] rounded-md mt-6">
+        <div class="flex flex-col gap-4   px-4 py-4">
+            <input type="text" class="bg-[#303030] text-white h-[40px] rounded-md px-4 font-[31px]" id="searchInput">
+        </div>
+        <div id="resultForm" class="flex flex-col gap-4 justify-center items-center px-4 py-4 mt-6">
+            <p class="text-white" id="result"></p>
+        </div>
+
+        
+        
+    </main>
+    <script>
+        const searchInput = document.getElementById("searchInput");
+        const resultForm = document.getElementById("resultForm");
+
+        
+
+        let storageData = JSON.parse(localStorage.getItem('parts_data')) || {
+            "фільтр паливний": 5,
+            "фільтр масляний": 8,
+            "фільтр повітряний": 3,
+            "ремінь генератора": 4,
+            "радіатор охолодження": 2,
+            "фара права": 1,
+            "фара ліва": 0,
+            "амортизатор передній": 6,
+            "гальмівні колодки": 12,
+            "свічка запалювання": 20   };
+        
+        render()
+
+        searchInput.addEventListener("input", render) 
+        
+        function render() {
+            let y = searchInput.value;
+            let x = y.toLowerCase();
+            let arrNew = Object.keys(storageData).filter((word) => (word.startsWith(x) && x > "") ?? null) ;
+            
+            resultForm.innerHTML = '';
+            arrNew.forEach(word => {
+                let word1 = word;
+                let arrValue = storageData[word1];
+                let newDiv = document.createElement("div");
+                let buttonCol = arrValue ? "bg-[#006000] hover:bg-emerald-700" : "bg-[#600000] hover:bg-[#600000] disabled";
+
+                newDiv.className = `flex justify-between w-full items-center`;
+                newDiv.innerHTML = `<p class="text-white ">${word1}</p>
+                <button class="text-white rounded-xl ${buttonCol}  py-2 px-6">В кількості: ${arrValue}</button>`;
+                const button = newDiv.querySelector('button');
+                
+                button.addEventListener("click", () => {
+                    if (storageData[word1] > 0) {
+                    storageData[word1] = storageData[word1] - 1;
+                    saveData();
+                    render();
+                    console.log(storageData[word1]);}
+                })
+                console.log("element created");
+                resultForm.appendChild(newDiv);
+            });
+            
+        }
+
+        function saveData() {
+            localStorage.setItem('parts_data', JSON.stringify(storageData));
+        }
+    </script>
+    
+</body>
+</html>
